@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OAK AI - Intelligent Assistants for Industry</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300;1,9..40,400&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"DM Serif Display"', 'serif'],
+                        sans: ['"DM Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        oak: {
+                            50: '#fafafa', 100: '#f5f5f5', 200: '#e5e5e5', 300: '#d4d4d4',
+                            400: '#a3a3a3', 500: '#737373', 600: '#525252', 700: '#404040',
+                            800: '#262626', 900: '#171717', 950: '#0a0a0a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html { scroll-behavior: smooth; }
+
+        /* ===== GRAIN OVERLAY ===== */
+        body::after {
+            content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 9999; opacity: 0.022;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+            background-repeat: repeat; background-size: 256px;
+        }
+
+        /* ===== SCROLL REVEALS ===== */
+        .reveal { opacity: 0; transform: translateY(44px); transition: opacity 1.1s cubic-bezier(0.16, 1, 0.3, 1), transform 1.1s cubic-bezier(0.16, 1, 0.3, 1); }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+        .reveal-delay-1 { transition-delay: 0.12s; }
+        .reveal-delay-2 { transition-delay: 0.24s; }
+        .reveal-delay-3 { transition-delay: 0.36s; }
+        .reveal-delay-4 { transition-delay: 0.48s; }
+        .reveal-delay-5 { transition-delay: 0.60s; }
+        .reveal-right { opacity: 0; transform: translateX(60px); transition: opacity 1.1s cubic-bezier(0.16, 1, 0.3, 1), transform 1.1s cubic-bezier(0.16, 1, 0.3, 1); }
+        .reveal-right.visible { opacity: 1; transform: translateX(0); }
+        .reveal-scale { opacity: 0; transform: scale(0.9); transition: opacity 1.3s cubic-bezier(0.16, 1, 0.3, 1), transform 1.3s cubic-bezier(0.16, 1, 0.3, 1); }
+        .reveal-scale.visible { opacity: 1; transform: scale(1); }
+        .reveal-clip { clip-path: inset(100% 0 0 0); transition: clip-path 1.3s cubic-bezier(0.16, 1, 0.3, 1); }
+        .reveal-clip.visible { clip-path: inset(0 0 0 0); }
+        .line-grow { width: 0; transition: width 1.4s cubic-bezier(0.16, 1, 0.3, 1); }
+        .line-grow.visible { width: 100%; }
+
+        /* ===== NAV ===== */
+        .nav-blur { backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
+
+        /* ===== IMAGE ZOOM ===== */
+        .img-zoom { overflow: hidden; }
+        .img-zoom img { transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+        .img-zoom:hover img { transform: scale(1.06); }
+
+        /* ===== BENTO CARD GLOW ===== */
+        .bento-card {
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.5s ease;
+        }
+        .bento-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.12);
+        }
+        .bento-card img {
+            filter: grayscale(100%);
+            transition: filter 0.6s ease, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .bento-card:hover img {
+            filter: grayscale(0%);
+            transform: scale(1.06);
+        }
+
+        /* ===== SERVICE ROW ===== */
+        .service-row { transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+        .service-row:hover { padding-left: 1.5rem; background: rgba(0,0,0,0.02); }
+        .service-row:hover .service-arrow { opacity: 1; transform: translateX(0); }
+        .service-arrow { opacity: 0; transform: translateX(-8px); transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+
+        /* ===== INDUSTRY CARD ===== */
+        .industry-card { transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+        .industry-card:hover { background-color: #171717 !important; color: #fafafa; }
+        .industry-card:hover .ind-sub { color: #737373; }
+        .industry-card:hover .ind-arrow { opacity: 1; transform: translateX(4px); }
+
+        /* ===== PROCESS SECTION GLOW ===== */
+        .process-glow {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,255,255,0.14) 0%, transparent 70%);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            z-index: 2;
+            transform: translate(-50%, -50%);
+        }
+        .process-section:hover .process-glow { opacity: 1; }
+
+        /* Step ring */
+        .step-ring { transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+        .step-ring:hover { background: white; border-color: white; }
+        .step-ring:hover span { color: #0a0a0a !important; }
+
+        /* ===== CTA BUTTON ===== */
+        .cta-btn { transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+        .cta-btn:hover { letter-spacing: 0.06em; }
+
+        /* ===== MARQUEE ===== */
+        @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+        .marquee-track { animation: marquee 25s linear infinite; }
+
+        /* ===== QUOTE ===== */
+        .quote-mark { font-family: 'DM Serif Display', serif; line-height: 0.8; }
+
+        /* ===== PULSE DOT ===== */
+        @keyframes gentle-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        .pulse-dot { animation: gentle-pulse 2.5s ease-in-out infinite; }
+
+        /* ===== FLOATING STATS CARD ===== */
+        /* uses Tailwind classes only */
+
+        /* ===== SMOOTH SCROLL PROGRESS ===== */
+        .scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 2px;
+            background: #171717;
+            z-index: 100;
+            transition: width 0.1s linear;
+        }
+
+        /* ===== COUNTER ===== */
+        .counter { display: inline-block; }
+    </style>
+</head>
+<body class="bg-oak-100 text-oak-900 font-sans antialiased">
+
+    <!-- Scroll progress bar -->
+    <div class="scroll-progress" id="scroll-progress"></div>
+
+    <!-- ==================== NAVIGATION ==================== -->
+    <nav class="fixed top-0 left-0 right-0 z-50 nav-blur bg-oak-100/80 border-b border-oak-200/50">
+        <div class="max-w-7xl mx-auto px-6 lg:px-12">
+            <div class="flex items-center justify-between h-16 lg:h-20">
+                <a href="#" class="flex items-center"><img src="logo-black.png" alt="OAK AI" class="h-10"></a>
+                <div class="hidden md:flex items-center gap-10">
+                    <a href="#services" class="text-sm text-oak-500 hover:text-oak-900 transition-colors duration-300">Services</a>
+                    <a href="#industries" class="text-sm text-oak-500 hover:text-oak-900 transition-colors duration-300">Industries</a>
+                    <a href="#process" class="text-sm text-oak-500 hover:text-oak-900 transition-colors duration-300">Process</a>
+                    <a href="#contact" class="text-sm font-medium bg-oak-900 text-white px-6 py-2.5 hover:bg-oak-800 transition-colors duration-300">Get in Touch</a>
+                </div>
+                <button id="mobile-toggle" class="md:hidden flex flex-col gap-1.5 p-2" aria-label="Menu">
+                    <span class="block w-6 h-px bg-oak-900 transition-all duration-300" id="bar1"></span>
+                    <span class="block w-6 h-px bg-oak-900 transition-all duration-300" id="bar2"></span>
+                </button>
+            </div>
+        </div>
+        <div id="mobile-menu" class="hidden md:hidden border-t border-oak-200 bg-oak-100">
+            <div class="px-6 py-6 space-y-4">
+                <a href="#services" class="block text-oak-600 hover:text-oak-900 transition-colors">Services</a>
+                <a href="#industries" class="block text-oak-600 hover:text-oak-900 transition-colors">Industries</a>
+                <a href="#process" class="block text-oak-600 hover:text-oak-900 transition-colors">Process</a>
+                <a href="#contact" class="block font-medium bg-oak-900 text-white px-5 py-3 text-center hover:bg-oak-800 transition-colors">Get in Touch</a>
+            </div>
+        </div>
+    </nav>
+
+
+    <!-- ==================== HERO ==================== -->
+    <section class="min-h-[100svh] flex items-end lg:items-center pt-24 pb-16 lg:py-0 relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-6 lg:px-12 w-full">
+            <div class="grid lg:grid-cols-12 gap-8 lg:gap-6 items-end lg:items-center">
+                <div class="lg:col-span-7 relative z-10">
+                    <div class="reveal flex items-center gap-3 mb-8">
+                        <span class="w-2 h-2 rounded-full bg-oak-900 pulse-dot"></span>
+                        <span class="text-xs tracking-[0.25em] uppercase text-oak-500">AI Personal Assistants</span>
+                    </div>
+                    <h1 class="reveal reveal-delay-1 font-serif text-5xl md:text-6xl lg:text-7xl xl:text-[5.5rem] leading-[0.95] tracking-tight">
+                        Your business,<br>
+                        <span class="italic text-oak-400">handled.</span>
+                    </h1>
+                    <div class="reveal reveal-delay-2 mt-10 max-w-md">
+                        <p class="text-oak-500 text-lg leading-relaxed">
+                            AI personal assistants that chase your leads, clear your inbox, and run your admin. So you can do the work that actually matters.
+                        </p>
+                    </div>
+                    <div class="reveal reveal-delay-3 mt-10 flex flex-col sm:flex-row gap-4">
+                        <a href="#contact" class="cta-btn inline-block bg-oak-900 text-white text-sm tracking-[0.05em] uppercase px-8 py-4 hover:bg-oak-800 transition-colors text-center">
+                            Book a Consultation
+                        </a>
+                        <a href="#services" class="cta-btn inline-block border border-oak-400 text-oak-600 text-sm tracking-[0.05em] uppercase px-8 py-4 hover:border-oak-900 hover:text-oak-900 transition-colors text-center">
+                            Learn More
+                        </a>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 relative">
+                    <div class="reveal-scale img-zoom aspect-[3/2] sm:aspect-[4/5] lg:aspect-[3/4] overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1497366216548-37526070297c?w=800&q=80&auto=format"
+                             alt="Modern office interior" class="w-full h-full object-cover grayscale" loading="eager">
+                    </div>
+                    <div class="reveal reveal-delay-4 absolute -bottom-6 left-0 sm:-left-6 lg:-left-16 bg-white p-5 sm:p-6 max-w-[220px] sm:max-w-[260px] shadow-2xl shadow-oak-900/5 border border-oak-200">
+                        <div class="space-y-4">
+                            <div class="flex items-baseline justify-between">
+                                <span class="text-xs text-oak-400 uppercase tracking-wider">Response</span>
+                                <span class="font-serif text-2xl">&lt;2min</span>
+                            </div>
+                            <div class="h-px bg-oak-200/50"></div>
+                            <div class="flex items-baseline justify-between">
+                                <span class="text-xs text-oak-400 uppercase tracking-wider">Available</span>
+                                <span class="font-serif text-2xl">24/7</span>
+                            </div>
+                            <div class="h-px bg-oak-200/50"></div>
+                            <div class="flex items-baseline justify-between">
+                                <span class="text-xs text-oak-400 uppercase tracking-wider">Setup</span>
+                                <span class="font-serif text-2xl">48hrs</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- ==================== TRUST BAR ==================== -->
+    <section class="py-10 border-y border-oak-200 bg-white overflow-hidden">
+        <div class="relative">
+            <div class="marquee-track flex items-center gap-16 whitespace-nowrap">
+                <span class="text-oak-300 text-sm tracking-[0.15em] uppercase">Trusted by Estate Agents</span>
+                <span class="text-oak-300">&bull;</span>
+                <span class="text-oak-300 text-sm tracking-[0.15em] uppercase">Property Developers</span>
+                <span class="text-oak-300">&bull;</span>
+                <span class="text-oak-300 text-sm tracking-[0.15em] uppercase">Sales Teams</span>
+                <span class="text-oak-300">&bull;</span>
+                <span class="text-oak-300 text-sm tracking-[0.15em] uppercase">Coaches &amp; Consultants</span>
+                <span class="text-oak-300">&bull;</span>
+                <span class="text-oak-300 text-sm tracking-[0.15em] uppercase">Manufacturers</span>
+                <span class="text-oak-300">&bull;</span>
+                <span class="text-oak-300 text-sm tracking-[0.15em] uppercase">Trusted by Estate Agents</span>
+                <span class="text-oak-300">&bull;</span>
+                <span class="text-oak-300 text-sm tracking-[0.15em] uppercase">Property Developers</span>
+                <span class="text-oak-300">&bull;</span>
+                <span class="text-oak-300 text-sm tracking-[0.15em] uppercase">Sales Teams</span>
+                <span class="text-oak-300">&bull;</span>
+                <span class="text-oak-300 text-sm tracking-[0.15em] uppercase">Coaches &amp; Consultants</span>
+                <span class="text-oak-300">&bull;</span>
+                <span class="text-oak-300 text-sm tracking-[0.15em] uppercase">Manufacturers</span>
+                <span class="text-oak-300">&bull;</span>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- ==================== BENTO STATS ==================== -->
+    <section class="py-20 lg:py-28 bg-white">
+        <div class="max-w-7xl mx-auto px-6 lg:px-12">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
+                <!-- Large image -->
+                <div class="bento-card bento-dark reveal col-span-2 lg:row-span-2 relative aspect-[16/10] lg:aspect-auto">
+                    <img src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=800&q=80&auto=format"
+                         alt="Modern property" class="w-full h-full object-cover" loading="lazy">
+                    <div class="absolute inset-0 bg-gradient-to-t from-oak-950/80 via-oak-950/20 to-transparent"></div>
+                    <div class="absolute bottom-0 left-0 p-6 lg:p-8 z-10">
+                        <p class="text-white/50 text-xs uppercase tracking-[0.2em] mb-2">Leads Recovered</p>
+                        <p class="text-white font-serif text-4xl sm:text-5xl lg:text-6xl counter" data-target="100" data-suffix="%">0%</p>
+                    </div>
+                </div>
+                <!-- Hours saved -->
+                <div class="bento-card bento-dark reveal reveal-delay-1 bg-oak-950 p-6 lg:p-8 flex flex-col justify-between aspect-[4/3] lg:aspect-square">
+                    <p class="text-oak-500 text-xs uppercase tracking-[0.2em]">Hours Saved Weekly</p>
+                    <p class="text-white font-serif text-4xl sm:text-5xl lg:text-6xl counter" data-target="15" data-suffix="+">0+</p>
+                </div>
+                <!-- Image -->
+                <div class="bento-card reveal reveal-delay-2 relative aspect-[4/3] lg:aspect-square">
+                    <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600&q=80&auto=format"
+                         alt="Luxury interior" class="w-full h-full object-cover" loading="lazy">
+                </div>
+                <!-- Client satisfaction -->
+                <div class="bento-card bento-light reveal reveal-delay-2 bg-oak-100 p-6 lg:p-8 flex flex-col justify-between aspect-[4/3] lg:aspect-square border border-oak-200">
+                    <p class="text-oak-400 text-xs uppercase tracking-[0.2em]">Client Satisfaction</p>
+                    <p class="text-oak-900 font-serif text-4xl sm:text-5xl lg:text-6xl counter" data-target="98" data-suffix="%">0%</p>
+                </div>
+                <!-- Image -->
+                <div class="bento-card reveal reveal-delay-3 relative aspect-[4/3] lg:aspect-square">
+                    <img src="https://images.unsplash.com/photo-1553877522-43269d4ea984?w=600&q=80&auto=format"
+                         alt="Business meeting" class="w-full h-full object-cover" loading="lazy">
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- ==================== SERVICES ==================== -->
+    <section id="services" class="py-24 lg:py-32 bg-oak-100">
+        <div class="max-w-7xl mx-auto px-6 lg:px-12">
+            <div class="grid lg:grid-cols-2 gap-12 lg:gap-20 mb-20">
+                <div>
+                    <p class="reveal text-xs tracking-[0.25em] uppercase text-oak-400 mb-4">What We Build</p>
+                    <h2 class="reveal reveal-delay-1 font-serif text-4xl md:text-5xl lg:text-6xl leading-[1.05]">
+                        It doesn't forget.<br>It doesn't <span class="italic">sleep.</span>
+                    </h2>
+                </div>
+                <div class="reveal-right flex items-end">
+                    <p class="text-oak-500 text-lg leading-relaxed max-w-md">
+                        Your assistant is pre-built, tested, and live in your business within 48 hours. It plugs into your tools, learns your rules, and gets to work. You don't need to understand how it works. You just need to see the results.
+                    </p>
+                </div>
+            </div>
+
+            <div class="grid lg:grid-cols-12 gap-8">
+                <div class="lg:col-span-5 order-2 lg:order-1">
+                    <div class="reveal-clip img-zoom aspect-[4/5] overflow-hidden sticky top-24">
+                        <img src="https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=700&q=80&auto=format"
+                             alt="Professional at work"
+                             class="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-700"
+                             loading="lazy">
+                    </div>
+                </div>
+
+                <div class="lg:col-span-6 lg:col-start-7 order-1 lg:order-2">
+                    <div class="space-y-0">
+                        <div class="reveal service-row border-t border-oak-300 py-8 cursor-default">
+                            <div class="flex items-start justify-between gap-6">
+                                <div class="flex items-start gap-6">
+                                    <span class="text-sm text-oak-300 font-serif mt-1 shrink-0">01</span>
+                                    <div>
+                                        <h3 class="text-xl font-medium mb-2">Lead Follow-Up</h3>
+                                        <p class="text-oak-500 leading-relaxed">Someone enquires at 11pm on a Sunday. Your assistant responds in under two minutes, qualifies them, and books a slot in your calendar. You wake up to a meeting, not a missed opportunity.</p>
+                                    </div>
+                                </div>
+                                <span class="service-arrow text-oak-400 mt-1 shrink-0">&rarr;</span>
+                            </div>
+                        </div>
+                        <div class="reveal service-row border-t border-oak-300 py-8 cursor-default">
+                            <div class="flex items-start justify-between gap-6">
+                                <div class="flex items-start gap-6">
+                                    <span class="text-sm text-oak-300 font-serif mt-1 shrink-0">02</span>
+                                    <div>
+                                        <h3 class="text-xl font-medium mb-2">Admin &amp; Scheduling</h3>
+                                        <p class="text-oak-500 leading-relaxed">Confirmations sent. Rescheduling handled. Your diary managed. The boring stuff that eats three hours a day, gone.</p>
+                                    </div>
+                                </div>
+                                <span class="service-arrow text-oak-400 mt-1 shrink-0">&rarr;</span>
+                            </div>
+                        </div>
+                        <div class="reveal service-row border-t border-oak-300 py-8 cursor-default">
+                            <div class="flex items-start justify-between gap-6">
+                                <div class="flex items-start gap-6">
+                                    <span class="text-sm text-oak-300 font-serif mt-1 shrink-0">03</span>
+                                    <div>
+                                        <h3 class="text-xl font-medium mb-2">Client Communication</h3>
+                                        <p class="text-oak-500 leading-relaxed">Your clients get fast, professional responses even when you're on site, in a meeting, or off the grid. It sounds like you because we train it on your tone.</p>
+                                    </div>
+                                </div>
+                                <span class="service-arrow text-oak-400 mt-1 shrink-0">&rarr;</span>
+                            </div>
+                        </div>
+                        <div class="reveal service-row border-t border-b border-oak-300 py-8 cursor-default">
+                            <div class="flex items-start justify-between gap-6">
+                                <div class="flex items-start gap-6">
+                                    <span class="text-sm text-oak-300 font-serif mt-1 shrink-0">04</span>
+                                    <div>
+                                        <h3 class="text-xl font-medium mb-2">Data &amp; Reporting</h3>
+                                        <p class="text-oak-500 leading-relaxed">Every Monday you get a clear summary: what happened, what's pending, what needs your attention. No digging through spreadsheets.</p>
+                                    </div>
+                                </div>
+                                <span class="service-arrow text-oak-400 mt-1 shrink-0">&rarr;</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- ==================== INDUSTRIES ==================== -->
+    <section id="industries" class="py-24 lg:py-32 bg-white">
+        <div class="max-w-7xl mx-auto px-6 lg:px-12">
+            <div class="grid lg:grid-cols-2 gap-8 mb-16">
+                <div>
+                    <p class="reveal text-xs tracking-[0.25em] uppercase text-oak-400 mb-4">Industries</p>
+                    <h2 class="reveal reveal-delay-1 font-serif text-4xl md:text-5xl leading-tight">
+                        You're too busy to do everything. That's the whole point.
+                    </h2>
+                </div>
+            </div>
+
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div class="industry-card reveal bg-oak-50 p-8 cursor-default group">
+                    <div class="img-zoom overflow-hidden aspect-[16/10] mb-6">
+                        <img src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=600&q=80&auto=format"
+                             alt="Property exterior" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700" loading="lazy">
+                    </div>
+                    <span class="ind-sub text-xs text-oak-300 font-serif block mb-3">01</span>
+                    <h3 class="text-xl font-medium mb-2">Real Estate</h3>
+                    <p class="ind-sub text-oak-500 text-sm leading-relaxed mb-4">You're at a showing. Three enquiries come in. By the time you check your phone, they've been responded to, qualified, and booked into your diary. That's the difference.</p>
+                    <span class="ind-arrow inline-block opacity-0 transition-all duration-300">&rarr;</span>
+                </div>
+
+                <div class="industry-card reveal reveal-delay-1 bg-oak-50 p-8 cursor-default group">
+                    <div class="img-zoom overflow-hidden aspect-[16/10] mb-6">
+                        <img src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=600&q=80&auto=format"
+                             alt="Construction site" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700" loading="lazy">
+                    </div>
+                    <span class="ind-sub text-xs text-oak-300 font-serif block mb-3">02</span>
+                    <h3 class="text-xl font-medium mb-2">Property Development</h3>
+                    <p class="ind-sub text-oak-500 text-sm leading-relaxed mb-4">Three sites running, twelve contractors, and investors who want updates yesterday. Your assistant tracks it all, chases the right people, and keeps everyone aligned so you can focus on the build.</p>
+                    <span class="ind-arrow inline-block opacity-0 transition-all duration-300">&rarr;</span>
+                </div>
+
+                <div class="industry-card reveal reveal-delay-2 bg-oak-50 p-8 cursor-default group">
+                    <div class="img-zoom overflow-hidden aspect-[16/10] mb-6">
+                        <img src="https://images.unsplash.com/photo-1565043666747-69f6646db940?w=600&q=80&auto=format"
+                             alt="Manufacturing facility" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700" loading="lazy">
+                    </div>
+                    <span class="ind-sub text-xs text-oak-300 font-serif block mb-3">03</span>
+                    <h3 class="text-xl font-medium mb-2">Manufacturing</h3>
+                    <p class="ind-sub text-oak-500 text-sm leading-relaxed mb-4">Supplier chasing, order tracking, compliance docs, operational admin. The stuff that buries your day before you've even started the real work. Handled.</p>
+                    <span class="ind-arrow inline-block opacity-0 transition-all duration-300">&rarr;</span>
+                </div>
+
+                <div class="industry-card reveal bg-oak-50 p-8 cursor-default group">
+                    <div class="img-zoom overflow-hidden aspect-[16/10] mb-6">
+                        <img src="https://images.unsplash.com/photo-1552664730-d307ca884978?w=600&q=80&auto=format"
+                             alt="Coaching session" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700" loading="lazy">
+                    </div>
+                    <span class="ind-sub text-xs text-oak-300 font-serif block mb-3">04</span>
+                    <h3 class="text-xl font-medium mb-2">Coaching</h3>
+                    <p class="ind-sub text-oak-500 text-sm leading-relaxed mb-4">You should be coaching, not chasing invoices and sending calendar reminders. Your assistant fills your diary, follows up prospects, and keeps your clients engaged between sessions.</p>
+                    <span class="ind-arrow inline-block opacity-0 transition-all duration-300">&rarr;</span>
+                </div>
+
+                <div class="industry-card reveal reveal-delay-1 bg-oak-50 p-8 cursor-default group">
+                    <div class="img-zoom overflow-hidden aspect-[16/10] mb-6">
+                        <img src="https://images.unsplash.com/photo-1556761175-5973dc0f32e7?w=600&q=80&auto=format"
+                             alt="Sales team" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700" loading="lazy">
+                    </div>
+                    <span class="ind-sub text-xs text-oak-300 font-serif block mb-3">05</span>
+                    <h3 class="text-xl font-medium mb-2">Sales</h3>
+                    <p class="ind-sub text-oak-500 text-sm leading-relaxed mb-4">The follow-up you forgot to send last Tuesday? That doesn't happen anymore. Every lead gets touched, every meeting gets booked, every deal stays warm.</p>
+                    <span class="ind-arrow inline-block opacity-0 transition-all duration-300">&rarr;</span>
+                </div>
+
+                <div class="industry-card reveal reveal-delay-2 bg-oak-900 text-white p-8 cursor-default group">
+                    <div class="aspect-[16/10] mb-6 border border-oak-700 flex items-center justify-center">
+                        <span class="font-serif text-3xl italic text-oak-500">You?</span>
+                    </div>
+                    <span class="ind-sub text-xs text-oak-600 font-serif block mb-3">-</span>
+                    <h3 class="text-xl font-medium mb-2">Your Industry</h3>
+                    <p class="ind-sub text-oak-400 text-sm leading-relaxed mb-4">Different industry, same problem. Too much to do, not enough hours. Tell us what's eating your time and we'll build something that fixes it.</p>
+                    <a href="#contact" class="text-oak-400 hover:text-white transition-colors text-sm">Get in touch &rarr;</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- ==================== PROCESS ==================== -->
+    <section id="process" class="process-section py-24 lg:py-32 bg-oak-950 text-white relative overflow-hidden">
+        <div class="absolute inset-0 opacity-[0.06]">
+            <img src="https://images.unsplash.com/photo-1497366216548-37526070297c?w=1400&q=60&auto=format"
+                 alt="" class="w-full h-full object-cover" loading="lazy">
+        </div>
+        <div class="process-glow"></div>
+
+        <div class="max-w-7xl mx-auto px-6 lg:px-12 relative z-10">
+            <div class="grid lg:grid-cols-2 gap-8 mb-20">
+                <div>
+                    <p class="reveal text-xs tracking-[0.25em] uppercase text-oak-500 mb-4">How It Works</p>
+                    <h2 class="reveal reveal-delay-1 font-serif text-4xl md:text-5xl lg:text-6xl leading-tight">
+                        Three steps to a<br><span class="italic">smarter</span> business
+                    </h2>
+                </div>
+                <div class="reveal-right flex items-end">
+                    <p class="text-oak-400 text-lg leading-relaxed max-w-md">
+                        One call. One setup. Live in 48 hours. We do the work, you see the results.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Connected timeline -->
+            <div class="reveal relative">
+                <!-- Continuous line connecting all 3 circles -->
+                <div class="hidden md:block absolute top-8 left-8 right-8 h-px bg-white/10 z-0 line-grow"></div>
+
+                <div class="grid md:grid-cols-3 gap-12 lg:gap-16">
+                    <!-- Step 1 -->
+                    <div class="relative z-10">
+                        <div class="flex items-center gap-6 mb-10">
+                            <div class="step-ring w-16 h-16 shrink-0 rounded-full border border-white/15 bg-oak-950 flex items-center justify-center relative z-10">
+                                <span class="font-serif text-2xl text-oak-400">1</span>
+                            </div>
+                            <div class="h-px flex-1 bg-white/10 md:hidden"></div>
+                        </div>
+                        <h3 class="text-xl font-medium mb-4">Consultation</h3>
+                        <p class="text-oak-400 leading-relaxed">
+                            30 minutes. You tell us what's drowning you. The emails, the follow-ups, the admin. We figure out exactly where an assistant will make the biggest difference.
+                        </p>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="relative z-10">
+                        <div class="flex items-center gap-6 mb-10">
+                            <div class="step-ring w-16 h-16 shrink-0 rounded-full border border-white/15 bg-oak-950 flex items-center justify-center relative z-10">
+                                <span class="font-serif text-2xl text-oak-400">2</span>
+                            </div>
+                            <div class="h-px flex-1 bg-white/10 md:hidden"></div>
+                        </div>
+                        <h3 class="text-xl font-medium mb-4">Setup &amp; Configuration</h3>
+                        <p class="text-oak-400 leading-relaxed">
+                            We wire your assistant into your calendar, email, and CRM. We match your tone of voice and your business rules. Nothing changes for you except you suddenly have help.
+                        </p>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="relative z-10">
+                        <div class="flex items-center gap-6 mb-10">
+                            <div class="step-ring w-16 h-16 shrink-0 rounded-full border border-white/15 bg-oak-950 flex items-center justify-center relative z-10">
+                                <span class="font-serif text-2xl text-oak-400">3</span>
+                            </div>
+                        </div>
+                        <h3 class="text-xl font-medium mb-4">Launch &amp; Support</h3>
+                        <p class="text-oak-400 leading-relaxed">
+                            Live within 48 hours. We watch the numbers, tune the responses, and make sure it's delivering from day one. You'll wonder how you managed without it.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- ==================== TESTIMONIALS ==================== -->
+    <section class="py-24 lg:py-32 bg-oak-100">
+        <div class="max-w-7xl mx-auto px-6 lg:px-12">
+            <div class="grid lg:grid-cols-2 gap-8 mb-16">
+                <div>
+                    <p class="reveal text-xs tracking-[0.25em] uppercase text-oak-400 mb-4">Testimonials</p>
+                    <h2 class="reveal reveal-delay-1 font-serif text-4xl md:text-5xl leading-tight">
+                        Trusted by professionals<br>across the UK
+                    </h2>
+                </div>
+            </div>
+
+            <div class="grid lg:grid-cols-12 gap-6">
+                <!-- Paul Sergeant - Featured -->
+                <div class="reveal lg:col-span-7 bg-oak-950 text-white p-10 lg:p-14 flex flex-col justify-between min-h-[400px]">
+                    <span class="quote-mark text-7xl text-oak-700 block">&ldquo;</span>
+                    <div class="relative z-10">
+                        <p class="text-xl lg:text-2xl font-light leading-relaxed mb-8">
+                            Honestly I didn't think I needed this. I've got a team, I've got systems. But I was still drowning in emails every morning and things were slipping. Now the assistant flags what actually needs me and handles the rest. It's freed up hours of my week and nothing gets missed anymore.
+                        </p>
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-full bg-oak-800 flex items-center justify-center">
+                                <span class="font-serif text-lg text-oak-400">PS</span>
+                            </div>
+                            <div>
+                                <p class="font-medium text-sm">Paul Sergeant</p>
+                                <p class="text-oak-500 text-sm">VP, Crystal Group</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 grid gap-6">
+                    <div class="reveal reveal-delay-1 bg-white p-8 border border-oak-200">
+                        <span class="quote-mark text-5xl text-oak-200 block mb-2">&ldquo;</span>
+                        <p class="text-oak-700 leading-relaxed mb-6">
+                            I used to finish a viewing, check my phone, and there'd be three enquiries I hadn't got back to. By then they'd already gone to another agent. That doesn't happen anymore. Every lead gets a reply straight away and half of them are booked in before I've even got back to the car.
+                        </p>
+                        <div class="flex items-center gap-3 border-t border-oak-100 pt-5">
+                            <div class="w-10 h-10 rounded-full bg-oak-100 flex items-center justify-center">
+                                <span class="font-serif text-sm text-oak-500">JW</span>
+                            </div>
+                            <div>
+                                <p class="font-medium text-sm">James Whitfield</p>
+                                <p class="text-oak-400 text-xs">Senior Estate Agent, London</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="reveal reveal-delay-2 bg-white p-8 border border-oak-200">
+                        <span class="quote-mark text-5xl text-oak-200 block mb-2">&ldquo;</span>
+                        <p class="text-oak-700 leading-relaxed mb-6">
+                            I got into coaching to help people, not to spend my evenings sending reminders and chasing invoices. That side of things is completely taken care of now. My clients stay engaged between sessions and I've actually got my weekends back.
+                        </p>
+                        <div class="flex items-center gap-3 border-t border-oak-100 pt-5">
+                            <div class="w-10 h-10 rounded-full bg-oak-100 flex items-center justify-center">
+                                <span class="font-serif text-sm text-oak-500">SK</span>
+                            </div>
+                            <div>
+                                <p class="font-medium text-sm">Sarah Keating</p>
+                                <p class="text-oak-400 text-xs">Performance Coach</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- ==================== CTA ==================== -->
+    <section id="contact" class="py-24 lg:py-32 bg-white relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-1/3 h-full hidden lg:block">
+            <img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=600&q=60&auto=format"
+                 alt="" class="w-full h-full object-cover opacity-[0.06]" loading="lazy">
+        </div>
+
+        <div class="max-w-7xl mx-auto px-6 lg:px-12 relative z-10">
+            <div class="max-w-2xl">
+                <p class="reveal text-xs tracking-[0.25em] uppercase text-oak-400 mb-4">Get Started</p>
+                <h2 class="reveal reveal-delay-1 font-serif text-4xl md:text-5xl lg:text-6xl leading-tight mb-8">
+                    You're busy. <span class="italic">We know.</span><br>Let's fix that.
+                </h2>
+                <div class="reveal reveal-delay-2">
+                    <p class="text-oak-500 text-lg leading-relaxed mb-3">
+                        Pricing is tailored to what you need, not a one-size-fits-all package. Book a free call, tell us what's eating your time, and we'll tell you exactly how we'd solve it.
+                    </p>
+                    <p class="text-oak-400 text-sm mb-10">
+                        No contracts. No setup fees. Cancel anytime.
+                    </p>
+                </div>
+                <div class="reveal reveal-delay-3 flex flex-col sm:flex-row gap-4">
+                    <a href="mailto:teams@oakai-crm.com" class="cta-btn inline-block bg-oak-900 text-white text-sm tracking-[0.06em] uppercase px-10 py-4 hover:bg-oak-800 transition-colors text-center">
+                        Book a Free Consultation
+                    </a>
+                    <a href="mailto:teams@oakai-crm.com" class="cta-btn inline-block border border-oak-300 text-oak-600 text-sm tracking-[0.06em] uppercase px-10 py-4 hover:border-oak-900 hover:text-oak-900 transition-colors text-center">
+                        teams@oakai-crm.com
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="border-t border-oak-200 py-16 bg-oak-100">
+        <div class="max-w-7xl mx-auto px-6 lg:px-12">
+            <div class="grid md:grid-cols-12 gap-12">
+                <div class="md:col-span-5">
+                    <img src="logo-black.png" alt="OAK AI" class="h-10 mb-4">
+                    <p class="text-oak-500 text-sm leading-relaxed max-w-sm">
+                        AI personal assistants for people who are too busy to keep up. Pre-built, reliable, and live in 48 hours.
+                    </p>
+                </div>
+                <div class="md:col-span-3 md:col-start-7">
+                    <p class="text-xs font-medium uppercase tracking-[0.15em] text-oak-400 mb-4">Navigation</p>
+                    <div class="space-y-3">
+                        <a href="#services" class="block text-sm text-oak-600 hover:text-oak-900 transition-colors">Services</a>
+                        <a href="#industries" class="block text-sm text-oak-600 hover:text-oak-900 transition-colors">Industries</a>
+                        <a href="#process" class="block text-sm text-oak-600 hover:text-oak-900 transition-colors">Process</a>
+                        <a href="#contact" class="block text-sm text-oak-600 hover:text-oak-900 transition-colors">Contact</a>
+                    </div>
+                </div>
+                <div class="md:col-span-3">
+                    <p class="text-xs font-medium uppercase tracking-[0.15em] text-oak-400 mb-4">Contact</p>
+                    <div class="space-y-3">
+                        <a href="mailto:teams@oakai-crm.com" class="block text-sm text-oak-600 hover:text-oak-900 transition-colors">teams@oakai-crm.com</a>
+                        <p class="text-sm text-oak-500">United Kingdom</p>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-oak-200 mt-12 pt-8 flex flex-col sm:flex-row justify-between items-center gap-4">
+                <p class="text-xs text-oak-400">&copy; 2026 OAK AI. All rights reserved.</p>
+                <div class="flex gap-6">
+                    <a href="#" class="text-xs text-oak-400 hover:text-oak-700 transition-colors">Privacy Policy</a>
+                    <a href="#" class="text-xs text-oak-400 hover:text-oak-700 transition-colors">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+
+    <!-- ==================== SCRIPTS ==================== -->
+    <script>
+        // ===== Scroll reveals =====
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('visible');
+            });
+        }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+
+        document.querySelectorAll('.reveal, .reveal-right, .reveal-scale, .reveal-clip, .line-grow').forEach(el => {
+            revealObserver.observe(el);
+        });
+
+        // ===== Counter animation =====
+        const counterObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const el = entry.target;
+                    const target = parseInt(el.dataset.target);
+                    const suffix = el.dataset.suffix || '';
+                    const duration = 2200;
+                    const start = performance.now();
+                    function update(now) {
+                        const progress = Math.min((now - start) / duration, 1);
+                        const eased = 1 - Math.pow(1 - progress, 4);
+                        el.textContent = Math.round(eased * target) + suffix;
+                        if (progress < 1) requestAnimationFrame(update);
+                    }
+                    requestAnimationFrame(update);
+                    counterObserver.unobserve(el);
+                }
+            });
+        }, { threshold: 0.5 });
+
+        document.querySelectorAll('.counter').forEach(el => counterObserver.observe(el));
+
+        // ===== Process section mouse tracking =====
+        const processSection = document.querySelector('.process-section');
+        const processGlow = processSection ? processSection.querySelector('.process-glow') : null;
+        if (processSection && processGlow) {
+            processSection.addEventListener('mousemove', (e) => {
+                const rect = processSection.getBoundingClientRect();
+                processGlow.style.left = (e.clientX - rect.left) + 'px';
+                processGlow.style.top = (e.clientY - rect.top) + 'px';
+            });
+        }
+
+        // ===== Scroll progress bar =====
+        const progressBar = document.getElementById('scroll-progress');
+        window.addEventListener('scroll', () => {
+            const scrollTop = window.scrollY;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const progress = (scrollTop / docHeight) * 100;
+            progressBar.style.width = progress + '%';
+        });
+
+        // ===== Mobile menu =====
+        const toggle = document.getElementById('mobile-toggle');
+        const menu = document.getElementById('mobile-menu');
+        const bar1 = document.getElementById('bar1');
+        const bar2 = document.getElementById('bar2');
+        let menuOpen = false;
+
+        toggle.addEventListener('click', () => {
+            menuOpen = !menuOpen;
+            menu.classList.toggle('hidden');
+            bar1.style.transform = menuOpen ? 'rotate(45deg) translateY(4px)' : '';
+            bar2.style.transform = menuOpen ? 'rotate(-45deg) translateY(-4px)' : '';
+        });
+
+        menu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                menuOpen = false;
+                menu.classList.add('hidden');
+                bar1.style.transform = '';
+                bar2.style.transform = '';
+            });
+        });
+
+        // ===== Nav shadow =====
+        const nav = document.querySelector('nav');
+        window.addEventListener('scroll', () => {
+            nav.style.boxShadow = window.scrollY > 20 ? '0 1px 3px rgba(0,0,0,0.04)' : 'none';
+        });
+    </script>
+
+</body>
+</html>
